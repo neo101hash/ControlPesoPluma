@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#d946ef" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mounjaro Life" />
+  <meta name="description" content="Seguimiento personal de pérdida de peso, tratamiento con Mounjaro (tirzepatida), alimentación equilibrada, síntomas, actividad física y estadísticas." />
+
+  <title>Mounjaro Life — Seguimiento & Bienestar</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Cpath d='M50 74 C24 56 18 36 30 26 C38 20 46 25 50 32 C54 25 62 20 70 26 C82 36 76 56 50 74 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='44' fill='url(%23g)'/%3E%3Cpath d='M90 132 C44 100 32 64 54 46 C68 35 82 44 90 57 C98 44 112 35 126 46 C148 64 136 100 90 132 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Cabecera Superior -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div>
+          <span class="brand-title">Mounjaro Life</span>
+          <span id="offline-status" class="status-pill" title="Estado de conexión y almacenamiento local">Local · Listo</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-install-pwa" class="icon-btn hidden" aria-label="Instalar aplicación" title="Instalar en el dispositivo">
+          <i data-lucide="download"></i>
+        </button>
+        <button type="button" id="btn-toggle-theme" class="icon-btn" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+          <i data-lucide="moon"></i>
+        </button>
+        <button type="button" id="btn-open-secondary" class="icon-btn" aria-label="Estadísticas, perfil y copias de seguridad" title="Más opciones">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Aviso informativo si el navegador bloquea IndexedDB o almacenamiento -->
+    <div id="storage-banner" class="alert-banner hidden" role="status"></div>
+
+    <!-- Contenedor Principal de Vistas -->
+    <main id="main-content" class="main-content">
+      <!-- ==================== PESTAÑA 1: INICIO ==================== -->
+      <section id="view-home" class="tab-view active" aria-labelledby="tab-btn-home">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <p id="hero-greeting" class="hero-greeting">¡Hola! ❤️ Cada pequeño paso cuenta.</p>
+              <p id="hero-quote" class="hero-quote">“La constancia suave transforma tu bienestar día a día.”</p>
+            </div>
+            <button type="button" id="btn-next-quote" class="ghost-chip" title="Cambiar frase motivadora">
+              <i data-lucide="refresh-cw"></i>
+              <span>Nueva frase</span>
+            </button>
+          </div>
+
+          <div class="hero-ring-row">
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ec4899" />
+                    <stop offset="100%" stop-color="#8b5cf6" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle id="hero-ring-fill" class="ring-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="ring-center">
+                <span id="hero-goal-pct" class="ring-pct">0%</span>
+                <span class="ring-sub">Objetivo</span>
+              </div>
+            </div>
+
+            <div class="hero-quick-meta">
+              <div class="quick-meta-item">
+                <span class="meta-label">Próxima inyección</span>
+                <strong id="hero-next-dose" class="meta-value">Sin configurar</strong>
+              </div>
+              <div class="quick-meta-item">
+                <span class="meta-label">Última inyección</span>
+                <strong id="hero-last-dose" class="meta-value">Sin registros</strong>
+              </div>
+              <div class="quick-meta-item">
+                <span class="meta-label">Días de tratamiento</span>
+                <strong id="hero-days-treatment" class="meta-value">0 días</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas KPI -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Peso actual</span>
+            <strong id="kpi-current-weight" class="kpi-value">-- kg</strong>
+            <span id="kpi-weight-delta" class="kpi-hint">Sin registros</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Peso inicial</span>
+            <strong id="kpi-start-weight" class="kpi-value">-- kg</strong>
+            <span class="kpi-hint">Punto de partida</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Peso objetivo</span>
+            <strong id="kpi-goal-weight" class="kpi-value">-- kg</strong>
+            <span id="kpi-remaining-weight" class="kpi-hint">-- por recorrer</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Kilos perdidos</span>
+            <strong id="kpi-lost-weight" class="kpi-value">0,0 kg</strong>
+            <span id="kpi-lost-pct" class="kpi-hint">0,0% del inicial</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">IMC actual</span>
+            <strong id="kpi-bmi" class="kpi-value">--</strong>
+            <span id="kpi-bmi-tag" class="kpi-hint">Según perfil</span>
+          </article>
+          <article class="kpi-card highlight-card">
+            <span class="kpi-label">Resumen semanal</span>
+            <strong id="kpi-week-summary" class="kpi-value">0 registros</strong>
+            <span id="kpi-week-detail" class="kpi-hint">Agua, pasos y dosis</span>
+          </article>
+        </div>
+
+        <!-- Gráfica Principal de Evolución -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Evolución del peso</h2>
+              <p class="card-subtitle">Seguimiento real registrado en tu diario</p>
+            </div>
+            <button type="button" class="btn-soft-sm" data-jump-tab="weight">+ Registrar</button>
+          </div>
+          <div id="home-weight-empty" class="empty-state hidden">
+            <i data-lucide="scale"></i>
+            <p>Aún no has registrado mediciones de peso.</p>
+            <button type="button" class="btn-primary" data-jump-tab="weight">Añadir primer peso</button>
+          </div>
+          <div id="home-weight-chart-wrap" class="chart-box">
+            <canvas id="chart-home-weight"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 2: MI PESO ==================== -->
+      <section id="view-weight" class="tab-view" aria-labelledby="tab-btn-weight">
+        <div class="subtab-bar" role="tablist" aria-label="Secciones de Mi peso">
+          <button type="button" class="subtab-btn active" data-weight-sub="log">Peso y gráfica</button>
+          <button type="button" class="subtab-btn" data-weight-sub="measures">Medidas</button>
+          <button type="button" class="subtab-btn" data-weight-sub="photos">Fotos locales</button>
+        </div>
+
+        <!-- Subsección: Registro de peso -->
+        <div id="weight-sub-log" class="weight-subpanel active">
+          <div class="stats-strip">
+            <div class="mini-stat">
+              <span>IMC actual</span>
+              <strong id="w-calc-bmi">--</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Perdidos inicio</span>
+              <strong id="w-calc-lost">0,0 kg</strong>
+            </div>
+            <div class="mini-stat">
+              <span>vs. semana ant.</span>
+              <strong id="w-calc-diff">--</strong>
+            </div>
+            <div class="mini-stat">
+              <span>% pérdida</span>
+              <strong id="w-calc-pct">0,0%</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Hacia objetivo</span>
+              <strong id="w-calc-goal">0%</strong>
+            </div>
+          </div>
+
+          <form id="form-weight" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 id="weight-form-title" class="card-title">Registrar peso</h2>
+                <p class="card-subtitle">El IMC, diferencias y porcentajes se calculan automáticamente</p>
+              </div>
+              <button type="button" id="btn-cancel-edit-weight" class="btn-ghost hidden">Cancelar edición</button>
+            </div>
+            <input type="hidden" id="weight-edit-id" />
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Fecha</span>
+                <input type="date" id="weight-date" required />
+              </label>
+              <label class="field">
+                <span>Peso (kg)</span>
+                <input type="number" id="weight-value" step="0.1" min="25" max="350" placeholder="Ej. 78,4" required />
+              </label>
+            </div>
+            <label class="field">
+              <span>Observaciones</span>
+              <input type="text" id="weight-notes" maxlength="240" placeholder="Ej. Tras desayunar, buena energía, ciclo hormonal..." />
+            </label>
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="check-circle-2"></i>
+              <span id="weight-submit-label">Guardar registro de peso</span>
+            </button>
+          </form>
+
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2 class="card-title">Gráfica interactiva de peso</h2>
+                <p class="card-subtitle">Filtra por periodo para analizar tu tendencia</p>
+              </div>
+              <div id="weight-range-filters" class="range-pills" role="group" aria-label="Filtrar rango de fechas">
+                <button type="button" class="range-pill" data-range="7d">Semana</button>
+                <button type="button" class="range-pill active" data-range="30d">Mes</button>
+                <button type="button" class="range-pill" data-range="90d">3 meses</button>
+                <button type="button" class="range-pill" data-range="180d">6 meses</button>
+                <button type="button" class="range-pill" data-range="365d">Año</button>
+                <button type="button" class="range-pill" data-range="all">Todo</button>
+              </div>
+            </div>
+            <div id="weight-chart-empty" class="empty-state hidden">
+              <i data-lucide="trending-down"></i>
+              <p>No hay registros de peso en este periodo.</p>
+            </div>
+            <div id="weight-chart-wrap" class="chart-box">
+              <canvas id="chart-weight-filtered"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Historial de peso</h2>
+                <p class="card-subtitle">Edita o elimina cualquier medición cuando lo necesites</p>
+              </div>
+            </div>
+            <div id="weight-history-list" class="records-list"></div>
+          </div>
+        </div>
+
+        <!-- Subsección: Medidas corporales -->
+        <div id="weight-sub-measures" class="weight-subpanel hidden">
+          <form id="form-measures" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Medidas corporales (cm)</h2>
+                <p class="card-subtitle">Registra tus perímetros de forma periódica</p>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Fecha</span>
+                <input type="date" id="measure-date" required />
+              </label>
+              <label class="field">
+                <span>Cintura (cm)</span>
+                <input type="number" id="measure-waist" step="0.5" min="30" max="250" placeholder="Opcional" />
+              </label>
+              <label class="field">
+                <span>Cadera (cm)</span>
+                <input type="number" id="measure-hip" step="0.5" min="30" max="250" placeholder="Opcional" />
+              </label>
+              <label class="field">
+                <span>Pecho (cm)</span>
+                <input type="number" id="measure-chest" step="0.5" min="30" max="250" placeholder="Opcional" />
+              </label>
+              <label class="field">
+                <span>Brazo (cm)</span>
+                <input type="number" id="measure-arm" step="0.5" min="10" max="120" placeholder="Opcional" />
+              </label>
+              <label class="field">
+                <span>Muslo (cm)</span>
+                <input type="number" id="measure-thigh" step="0.5" min="15" max="150" placeholder="Opcional" />
+              </label>
+            </div>
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="ruler"></i>
+              <span>Guardar medidas corporales</span>
+            </button>
+          </form>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Evolución de medidas</h2>
+                <p class="card-subtitle">Comparativa en centímetros de tus zonas registradas</p>
+              </div>
+            </div>
+            <div id="measures-chart-empty" class="empty-state hidden">
+              <i data-lucide="ruler"></i>
+              <p>Registra medidas corporales para ver su evolución gráfica.</p>
+            </div>
+            <div id="measures-chart-wrap" class="chart-box">
+              <canvas id="chart-measures"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Historial de medidas</h2>
+            </div>
+            <div id="measures-history-list" class="records-list"></div>
+          </div>
+        </div>
+
+        <!-- Subsección: Fotografías de progreso locales -->
+        <div id="weight-sub-photos" class="weight-subpanel hidden">
+          <div class="card privacy-notice">
+            <i data-lucide="shield-check"></i>
+            <div>
+              <strong>Privacidad local garantizada:</strong> Tus fotografías se comprimen y guardan exclusivamente en el almacenamiento local de tu navegador (IndexedDB). Nunca se suben a servidores externos.
+            </div>
+          </div>
+
+          <form id="form-photo" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Añadir foto de progreso</h2>
+                <p class="card-subtitle">Elige etiqueta, fecha y una imagen desde tu galería o cámara</p>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Etiqueta</span>
+                <select id="photo-stage">
+                  <option value="Antes">Antes / Inicio</option>
+                  <option value="En progreso">En progreso</option>
+                  <option value="Después">Después / Actualidad</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Fecha</span>
+                <input type="date" id="photo-date" required />
+              </label>
+            </div>
+            <label class="field">
+              <span>Nota personal</span>
+              <input type="text" id="photo-note" maxlength="160" placeholder="Ej. Semana 4, frente o lateral" />
+            </label>
+            <label class="field">
+              <span>Seleccionar fotografía</span>
+              <input type="file" id="photo-file" accept="image/*" required />
+            </label>
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="camera"></i>
+              <span>Guardar foto localmente</span>
+            </button>
+          </form>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Comparativa Antes / Después</h2>
+                <p class="card-subtitle">Selecciona dos fotos guardadas para compararlas lado a lado</p>
+              </div>
+            </div>
+            <div id="photo-compare-empty" class="empty-state">
+              <i data-lucide="images"></i>
+              <p>Guarda al menos dos fotografías para activar la comparativa.</p>
+            </div>
+            <div id="photo-compare-box" class="compare-box hidden">
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Foto A</span>
+                  <select id="compare-photo-a"></select>
+                </label>
+                <label class="field">
+                  <span>Foto B</span>
+                  <select id="compare-photo-b"></select>
+                </label>
+              </div>
+              <div class="compare-grid">
+                <figure id="compare-preview-a" class="compare-card"></figure>
+                <figure id="compare-preview-b" class="compare-card"></figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Galería privada</h2>
+            </div>
+            <div id="photo-gallery-grid" class="photo-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 3: MOUNJARO ==================== -->
+      <section id="view-mounjaro" class="tab-view" aria-labelledby="tab-btn-mounjaro">
+        <div class="med-banner">
+          <div>
+            <span class="med-tag">Tratamiento prescrito</span>
+            <h2 class="med-title">Mounjaro (tirzepatida)</h2>
+            <p id="mounjaro-since-last" class="med-sub">Última administración: sin registrar</p>
+          </div>
+          <button type="button" id="btn-open-injection-modal" class="btn-cta-pulse">
+            <i data-lucide="syringe"></i>
+            <span>REGISTRAR INYECCIÓN</span>
+          </button>
+        </div>
+
+        <p class="medical-disclaimer-soft">
+          Sigue siempre la dosis, frecuencia y pauta indicadas por tu médico y el prospecto oficial de Mounjaro (tirzepatida). Esta aplicación no ajusta dosis automáticamente ni modifica tu pauta médica.
+        </p>
+
+        <!-- Configuración inicial del tratamiento -->
+        <details id="mounjaro-config-details" class="card accordion-card">
+          <summary class="accordion-summary">
+            <div>
+              <h3 class="card-title">Configuración del tratamiento</h3>
+              <p id="mounjaro-config-summary" class="card-subtitle">Dosis, día habitual, hora, presentación y recordatorio</p>
+            </div>
+            <i data-lucide="chevron-down"></i>
+          </summary>
+          <form id="form-mounjaro-config" class="accordion-body">
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Fecha de inicio</span>
+                <input type="date" id="mj-start-date" required />
+              </label>
+              <label class="field">
+                <span>Día habitual de inyección</span>
+                <select id="mj-weekday">
+                  <option value="1">Lunes</option>
+                  <option value="2">Martes</option>
+                  <option value="3">Miércoles</option>
+                  <option value="4">Jueves</option>
+                  <option value="5">Viernes</option>
+                  <option value="6">Sábado</option>
+                  <option value="0">Domingo</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Hora habitual</span>
+                <input type="time" id="mj-time" value="09:00" required />
+              </label>
+              <label class="field">
+                <span>Dosis prescrita (mg)</span>
+                <input type="number" id="mj-dose" step="0.5" min="0.5" max="15" placeholder="Ej. 2.5" required />
+              </label>
+              <label class="field">
+                <span>Frecuencia</span>
+                <select id="mj-frequency">
+                  <option value="7">Cada 7 días (semanal)</option>
+                  <option value="14">Cada 14 días (si así lo indicó el médico)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Presentación de la pluma</span>
+                <input type="text" id="mj-pen" maxlength="100" placeholder="Ej. Pluma precargada KwikPen / unidosis" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Observaciones del tratamiento</span>
+              <input type="text" id="mj-notes" maxlength="240" placeholder="Indicaciones médicas, notas personales..." />
+            </label>
+
+            <div class="reminder-box">
+              <label class="checkbox-row">
+                <input type="checkbox" id="mj-reminder-enabled" />
+                <span>Activar aviso visual en la app el día/hora programados (sin modificar dosis)</span>
+              </label>
+              <p class="field-help">Los recordatorios visuales se muestran al abrir o usar la aplicación en tu dispositivo.</p>
+            </div>
+
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="save"></i>
+              <span>Guardar configuración de Mounjaro</span>
+            </button>
+          </form>
+        </details>
+
+        <!-- Calendario semanal y mensual -->
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h2 class="card-title">Calendario de inyecciones</h2>
+              <p class="card-subtitle">Realizadas, pendientes y previstas según tu configuración</p>
+            </div>
+            <div class="range-pills" role="group" aria-label="Vista de calendario">
+              <button type="button" id="btn-cal-week" class="range-pill active">Semanal</button>
+              <button type="button" id="btn-cal-month" class="range-pill">Mensual</button>
+            </div>
+          </div>
+
+          <div class="calendar-nav">
+            <button type="button" id="btn-cal-prev" class="icon-btn" aria-label="Periodo anterior">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <strong id="cal-period-label" class="cal-period-title">--</strong>
+            <button type="button" id="btn-cal-next" class="icon-btn" aria-label="Periodo siguiente">
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot dot-done"></i> Realizada</span>
+            <span class="legend-item"><i class="dot dot-pending"></i> Pendiente hoy/vencida</span>
+            <span class="legend-item"><i class="dot dot-planned"></i> Prevista</span>
+          </div>
+
+          <div id="mounjaro-calendar-grid" class="calendar-grid"></div>
+        </div>
+
+        <!-- Rotación de zonas de inyección -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Rotación de zonas de inyección</h2>
+              <p class="card-subtitle">Consulta cuándo usaste cada zona para alternar adecuadamente</p>
+            </div>
+          </div>
+          <div id="injection-sites-summary" class="sites-grid"></div>
+        </div>
+
+        <!-- Historial cronológico -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Historial de administraciones</h2>
+              <p class="card-subtitle">Lista cronológica con edición y eliminación</p>
+            </div>
+          </div>
+          <div id="injections-history-list" class="records-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 4: ALIMENTACIÓN ==================== -->
+      <section id="view-food" class="tab-view" aria-labelledby="tab-btn-food">
+        <p class="medical-disclaimer-soft">
+          Enfoque de alimentación equilibrada, suficiente y con atención a las proteínas. Evita dietas restrictivas extremas; ajusta tus objetivos nutricionales con apoyo profesional si lo necesitas.
+        </p>
+
+        <!-- Objetivos diarios + Agua -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Objetivos diarios e hidratación</h2>
+              <p id="food-day-totals-label" class="card-subtitle">Totales del día seleccionado</p>
+            </div>
+            <button type="button" id="btn-toggle-targets-form" class="btn-soft-sm">Ajustar metas</button>
+          </div>
+
+          <form id="form-nutrition-targets" class="inline-targets-form hidden">
+            <label class="field">
+              <span>Meta calorías (kcal)</span>
+              <input type="number" id="target-calories" min="800" max="6000" step="25" required />
+            </label>
+            <label class="field">
+              <span>Meta proteínas (g)</span>
+              <input type="number" id="target-protein" min="20" max="400" step="5" required />
+            </label>
+            <label class="field">
+              <span>Meta agua (vasos de 250 ml)</span>
+              <input type="number" id="target-water" min="1" max="25" step="1" required />
+            </label>
+            <button type="submit" class="btn-primary">Guardar metas</button>
+          </form>
+
+          <div class="macro-bars">
+            <div class="macro-item">
+              <div class="macro-head">
+                <span>Calorías</span>
+                <strong id="macro-cal-text">0 / 1800 kcal</strong>
+              </div>
+              <div class="progress-track"><div id="macro-cal-bar" class="progress-fill pink"></div></div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-head">
+                <span>Proteínas</span>
+                <strong id="macro-pro-text">0 / 110 g</strong>
+              </div>
+              <div class="progress-track"><div id="macro-pro-bar" class="progress-fill purple"></div></div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-head">
+                <span>Carbohidratos (consumido día)</span>
+                <strong id="macro-carb-text">0 g</strong>
+              </div>
+              <div class="progress-track"><div id="macro-carb-bar" class="progress-fill lavender"></div></div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-head">
+                <span>Grasas (consumido día)</span>
+                <strong id="macro-fat-text">0 g</strong>
+              </div>
+              <div class="progress-track"><div id="macro-fat-bar" class="progress-fill rose"></div></div>
+            </div>
+          </div>
+
+          <div class="water-widget">
+            <div>
+              <span class="water-title">Hidratación · Vasos de agua</span>
+              <p id="water-progress-text" class="water-sub">0 de 8 vasos (0 ml)</p>
+            </div>
+            <div class="water-controls">
+              <button type="button" id="btn-water-minus" class="icon-btn" aria-label="Restar vaso de agua">
+                <i data-lucide="minus"></i>
+              </button>
+              <span id="water-count-badge" class="water-badge">0</span>
+              <button type="button" id="btn-water-plus" class="btn-primary btn-sm" aria-label="Añadir vaso de agua">
+                <i data-lucide="plus"></i>
+                <span>+1 Vaso</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector de los 7 días de la semana -->
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h2 class="card-title">Planificador semanal (7 días)</h2>
+              <p class="card-subtitle">Selecciona un día y gestiona cada comida</p>
+            </div>
+            <div class="day-actions-row">
+              <button type="button" id="btn-save-fav-menu" class="btn-soft-sm">
+                <i data-lucide="bookmark-plus"></i>
+                <span>Guardar día favorito</span>
+              </button>
+              <button type="button" id="btn-open-shopping" class="btn-soft-sm">
+                <i data-lucide="shopping-bag"></i>
+                <span>Lista de la compra</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="week-days-tabs" class="days-scroller" role="tablist" aria-label="Días de la semana"></div>
+
+          <div id="meals-container" class="meals-stack"></div>
+        </div>
+
+        <!-- Menús favoritos -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Menús favoritos</h2>
+              <p class="card-subtitle">Reutiliza un día guardado en cualquier jornada de tu semana</p>
+            </div>
+          </div>
+          <div id="favorite-menus-list" class="records-list"></div>
+        </div>
+
+        <!-- Lista de la compra generada desde el menú semanal -->
+        <div id="shopping-list-card" class="card hidden">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Lista de la compra semanal</h2>
+              <p class="card-subtitle">Agrupada automáticamente a partir de los alimentos de tus 7 días</p>
+            </div>
+            <button type="button" id="btn-close-shopping" class="btn-ghost">Cerrar</button>
+          </div>
+          <div id="shopping-list-items" class="shopping-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 5: MI SALUD ==================== -->
+      <section id="view-health" class="tab-view" aria-labelledby="tab-btn-health">
+        <div class="subtab-bar" role="tablist" aria-label="Secciones de Mi salud">
+          <button type="button" class="subtab-btn active" data-health-sub="symptoms">Síntomas</button>
+          <button type="button" class="subtab-btn" data-health-sub="activity">Actividad física</button>
+          <button type="button" class="subtab-btn" data-health-sub="alerts">Señales de alarma</button>
+        </div>
+
+        <!-- Subsección: Síntomas -->
+        <div id="health-sub-symptoms" class="health-subpanel active">
+          <p class="medical-disclaimer-soft">
+            El registro temporal de síntomas no constituye un diagnóstico médico ni atribuye automáticamente cada molestia al tratamiento. Ante dudas o síntomas persistentes, consulta con tu profesional sanitario.
+          </p>
+
+          <form id="form-symptom" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 id="symptom-form-title" class="card-title">Registrar síntoma</h2>
+                <p class="card-subtitle">Anota intensidad (1–10), duración y observaciones</p>
+              </div>
+              <button type="button" id="btn-cancel-edit-symptom" class="btn-ghost hidden">Cancelar</button>
+            </div>
+            <input type="hidden" id="symptom-edit-id" />
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Tipo de síntoma</span>
+                <select id="symptom-type" required>
+                  <option value="Náuseas">Náuseas</option>
+                  <option value="Vómitos">Vómitos</option>
+                  <option value="Estreñimiento">Estreñimiento</option>
+                  <option value="Diarrea">Diarrea</option>
+                  <option value="Dolor abdominal">Dolor abdominal</option>
+                  <option value="Reflujo">Reflujo</option>
+                  <option value="Cansancio">Cansancio</option>
+                  <option value="Dolor de cabeza">Dolor de cabeza</option>
+                  <option value="Mareos">Mareos</option>
+                  <option value="Falta de apetito">Falta de apetito</option>
+                  <option value="Otros">Otros</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Intensidad (1 a 10): <strong id="symptom-intensity-label">5</strong></span>
+                <input type="range" id="symptom-intensity" min="1" max="10" value="5" />
+              </label>
+              <label class="field">
+                <span>Fecha</span>
+                <input type="date" id="symptom-date" required />
+              </label>
+              <label class="field">
+                <span>Hora</span>
+                <input type="time" id="symptom-time" required />
+              </label>
+            </div>
+            <label class="field">
+              <span>Duración</span>
+              <input type="text" id="symptom-duration" maxlength="80" placeholder="Ej. 2 horas, toda la mañana" />
+            </label>
+            <label class="field">
+              <span>Observaciones</span>
+              <input type="text" id="symptom-notes" maxlength="240" placeholder="Contexto, comidas, horarios..." />
+            </label>
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="heart-pulse"></i>
+              <span id="symptom-submit-label">Guardar registro de síntoma</span>
+            </button>
+          </form>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Síntomas vs. Inyecciones</h2>
+                <p class="card-subtitle">Intensidad de síntomas junto a días de administración registrados</p>
+              </div>
+            </div>
+            <div id="symptoms-chart-empty" class="empty-state hidden">
+              <i data-lucide="activity"></i>
+              <p>Aún no has registrado síntomas para mostrar en la gráfica.</p>
+            </div>
+            <div id="symptoms-chart-wrap" class="chart-box">
+              <canvas id="chart-symptoms"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Historial de síntomas</h2>
+            </div>
+            <div id="symptoms-history-list" class="records-list"></div>
+          </div>
+        </div>
+
+        <!-- Subsección: Actividad física -->
+        <div id="health-sub-activity" class="health-subpanel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Objetivo semanal de actividad</h2>
+                <p id="activity-week-summary" class="card-subtitle">Acumulado de los últimos 7 días</p>
+              </div>
+              <button type="button" id="btn-toggle-activity-goal" class="btn-soft-sm">Meta semanal</button>
+            </div>
+
+            <form id="form-activity-goal" class="inline-targets-form hidden">
+              <label class="field">
+                <span>Meta pasos semanales</span>
+                <input type="number" id="goal-steps" min="1000" max="300000" step="1000" required />
+              </label>
+              <label class="field">
+                <span>Meta minutos semanales</span>
+                <input type="number" id="goal-minutes" min="10" max="2000" step="15" required />
+              </label>
+              <button type="submit" class="btn-primary">Guardar meta</button>
+            </form>
+
+            <div class="macro-bars">
+              <div class="macro-item">
+                <div class="macro-head">
+                  <span>Pasos (7 días)</span>
+                  <strong id="act-steps-text">0 / 45.000 pasos</strong>
+                </div>
+                <div class="progress-track"><div id="act-steps-bar" class="progress-fill pink"></div></div>
+              </div>
+              <div class="macro-item">
+                <div class="macro-head">
+                  <span>Tiempo activo (7 días)</span>
+                  <strong id="act-min-text">0 / 150 min</strong>
+                </div>
+                <div class="progress-track"><div id="act-min-bar" class="progress-fill purple"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <form id="form-activity" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Registrar actividad física</h2>
+                <p class="card-subtitle">Caminatas, pasos, distancia, tiempo o entrenamiento</p>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Fecha</span>
+                <input type="date" id="activity-date" required />
+              </label>
+              <label class="field">
+                <span>Actividad realizada</span>
+                <input type="text" id="activity-type" maxlength="100" placeholder="Ej. Caminata rápida, pilates, natación" required />
+              </label>
+              <label class="field">
+                <span>Pasos</span>
+                <input type="number" id="activity-steps" min="0" max="150000" step="50" placeholder="Ej. 6500" />
+              </label>
+              <label class="field">
+                <span>Distancia (km)</span>
+                <input type="number" id="activity-km" min="0" max="200" step="0.1" placeholder="Ej. 4.2" />
+              </label>
+              <label class="field">
+                <span>Tiempo (minutos)</span>
+                <input type="number" id="activity-minutes" min="0" max="1440" step="1" placeholder="Ej. 40" />
+              </label>
+              <label class="field">
+                <span>Notas</span>
+                <input type="text" id="activity-notes" maxlength="180" placeholder="Sensaciones, ritmo, ruta..." />
+              </label>
+            </div>
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="footprints"></i>
+              <span>Guardar actividad</span>
+            </button>
+          </form>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Gráfica de actividad (pasos y minutos)</h2>
+            </div>
+            <div id="activity-chart-empty" class="empty-state hidden">
+              <i data-lucide="footprints"></i>
+              <p>Aún no has registrado actividad física.</p>
+            </div>
+            <div id="activity-chart-wrap" class="chart-box">
+              <canvas id="chart-activity"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Historial de actividad</h2>
+            </div>
+            <div id="activity-history-list" class="records-list"></div>
+          </div>
+        </div>
+
+        <!-- Subsección: Información sanitaria y señales de alarma -->
+        <div id="health-sub-alerts" class="health-subpanel hidden">
+          <div class="card alert-urgent-card">
+            <div class="urgent-header">
+              <i data-lucide="alert-triangle"></i>
+              <div>
+                <h2>Señales de alarma: cuándo buscar valoración médica urgente</h2>
+                <p>No esperes si presentas síntomas graves o persistentes</p>
+              </div>
+            </div>
+            <ul class="urgent-list">
+              <li><strong>Dolor abdominal intenso y persistente</strong> (que puede irradiarse hacia la espalda o no cede).</li>
+              <li><strong>Vómitos continuados</strong> o incapacidad para retener líquidos o medicación.</li>
+              <li><strong>Signos de deshidratación</strong> (sed intensa, boca muy seca, mareo al ponerse de pie, orina muy escasa u oscura, confusión).</li>
+              <li><strong>Reacciones alérgicas graves</strong> (hinchazón de cara, labios, lengua o garganta, dificultad para respirar o tragar, habones extensos o mareo intenso).</li>
+            </ul>
+            <p class="urgent-footer-note">
+              En caso de emergencia sanitaria en España, llama al <strong>112</strong> o acude al servicio de urgencias más cercano. Consulta siempre con tu médico o farmacéutico ante cualquier duda sobre tu tratamiento.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA SECUNDARIA: ESTADÍSTICAS, PERFIL Y DATOS ==================== -->
+      <section id="view-secondary" class="tab-view" aria-label="Estadísticas, perfil y datos">
+        <div class="subtab-bar" role="tablist" aria-label="Opciones avanzadas">
+          <button type="button" class="subtab-btn active" data-sec-sub="stats">Estadísticas</button>
+          <button type="button" class="subtab-btn" data-sec-sub="profile">Perfil</button>
+          <button type="button" class="subtab-btn" data-sec-sub="backup">Datos y copias</button>
+        </div>
+
+        <!-- Subsección: Estadísticas -->
+        <div id="sec-sub-stats" class="sec-subpanel active">
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2 class="card-title">Informe mensual y exportaciones</h2>
+                <p class="card-subtitle">Genera un informe del mes seleccionado o descarga tus datos en CSV</p>
+              </div>
+              <div class="report-actions">
+                <input type="month" id="report-month-picker" aria-label="Mes del informe" />
+                <button type="button" id="btn-generate-pdf-report" class="btn-primary btn-sm">
+                  <i data-lucide="file-text"></i>
+                  <span>Informe PDF / Imprimir</span>
+                </button>
+                <button type="button" id="btn-export-csv" class="btn-soft-sm">
+                  <i data-lucide="file-spreadsheet"></i>
+                  <span>Exportar CSV</span>
+                </button>
+              </div>
+            </div>
+            <div id="monthly-report-preview" class="report-summary-box"></div>
+          </div>
+
+          <div class="stats-charts-grid">
+            <div class="card">
+              <h3 class="card-title">Evolución del peso (kg)</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-weight"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Evolución del IMC</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-bmi"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Porcentaje de peso perdido (%)</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-pct"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Evolución de medidas (cm)</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-measures"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Inyecciones registradas por mes</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-injections"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Seguimiento de síntomas</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-symptoms"></canvas></div>
+            </div>
+            <div class="card full-span-chart">
+              <h3 class="card-title">Actividad física (minutos por registro)</h3>
+              <div class="chart-box-sm"><canvas id="stat-chart-activity"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subsección: Perfil Personal -->
+        <div id="sec-sub-profile" class="sec-subpanel hidden">
+          <form id="form-profile" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Perfil personal y objetivos</h2>
+                <p class="card-subtitle">El IMC se calcula automáticamente con tu altura y peso</p>
+              </div>
+              <span id="profile-live-bmi" class="badge-pill">IMC: --</span>
+            </div>
+
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Nombre</span>
+                <input type="text" id="prof-name" maxlength="80" placeholder="Ej. María" required />
+              </label>
+              <label class="field">
+                <span>Edad</span>
+                <input type="number" id="prof-age" min="14" max="110" placeholder="Ej. 34" required />
+              </label>
+              <label class="field">
+                <span>Altura (cm)</span>
+                <input type="number" id="prof-height" min="110" max="230" step="0.5" placeholder="Ej. 165" required />
+              </label>
+              <label class="field">
+                <span>Peso inicial (kg)</span>
+                <input type="number" id="prof-start-weight" min="25" max="350" step="0.1" required />
+              </label>
+              <label class="field">
+                <span>Peso actual (kg)</span>
+                <input type="number" id="prof-current-weight" min="25" max="350" step="0.1" required />
+              </label>
+              <label class="field">
+                <span>Peso objetivo (kg)</span>
+                <input type="number" id="prof-goal-weight" min="25" max="350" step="0.1" required />
+              </label>
+              <label class="field">
+                <span>Fecha de inicio</span>
+                <input type="date" id="prof-start-date" required />
+              </label>
+              <label class="field">
+                <span>Medicamento</span>
+                <input type="text" id="prof-med" value="Mounjaro (tirzepatida)" required />
+              </label>
+              <label class="field">
+                <span>Dosis prescrita (mg)</span>
+                <input type="number" id="prof-dose" step="0.5" min="0.5" max="15" required />
+              </label>
+              <label class="field">
+                <span>Día semanal de inyección</span>
+                <select id="prof-weekday">
+                  <option value="1">Lunes</option>
+                  <option value="2">Martes</option>
+                  <option value="3">Miércoles</option>
+                  <option value="4">Jueves</option>
+                  <option value="5">Viernes</option>
+                  <option value="6">Sábado</option>
+                  <option value="0">Domingo</option>
+                </select>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-primary full-width">
+              <i data-lucide="user-check"></i>
+              <span>Guardar cambios del perfil</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Subsección: Datos y copias de seguridad -->
+        <div id="sec-sub-backup" class="sec-subpanel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Copia de seguridad y restauración (JSON)</h2>
+                <p class="card-subtitle">Guarda o restaura todos tus datos locales (incluidas fotos)</p>
+              </div>
+            </div>
+            <div class="backup-actions">
+              <button type="button" id="btn-export-json" class="btn-primary">
+                <i data-lucide="download"></i>
+                <span>Descargar copia JSON</span>
+              </button>
+              <label class="btn-soft-sm file-btn-label">
+                <i data-lucide="upload"></i>
+                <span>Restaurar copia JSON</span>
+                <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card danger-zone">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Zona de precaución</h2>
+                <p class="card-subtitle">Requiere confirmación explícita antes de borrar cualquier dato</p>
+              </div>
+            </div>
+            <button type="button" id="btn-reset-all-data" class="btn-danger">
+              <i data-lucide="trash-2"></i>
+              <span>Borrar todos los datos locales</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de Navegación Inferior para Móvil (5 Pestañas solicitadas) -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" id="tab-btn-home" class="nav-btn active" data-tab="home">
+        <i data-lucide="home"></i>
+        <span>Inicio</span>
+      </button>
+      <button type="button" id="tab-btn-weight" class="nav-btn" data-tab="weight">
+        <i data-lucide="scale"></i>
+        <span>Mi peso</span>
+      </button>
+      <button type="button" id="tab-btn-mounjaro" class="nav-btn" data-tab="mounjaro">
+        <i data-lucide="syringe"></i>
+        <span>Mounjaro</span>
+      </button>
+      <button type="button" id="tab-btn-food" class="nav-btn" data-tab="food">
+        <i data-lucide="utensils"></i>
+        <span>Alimentación</span>
+      </button>
+      <button type="button" id="tab-btn-health" class="nav-btn" data-tab="health">
+        <i data-lucide="heart-pulse"></i>
+        <span>Mi salud</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: REGISTRO / EDICIÓN DE INYECCIÓN ==================== -->
+  <div id="modal-injection" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inj-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="inj-modal-title" class="card-title">Registrar inyección · Mounjaro (tirzepatida)</h2>
+        <button type="button" id="btn-close-injection-modal" class="icon-btn" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="form-injection" class="modal-body">
+        <input type="hidden" id="inj-edit-id" />
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Fecha</span>
+            <input type="date" id="inj-date" required />
+          </label>
+          <label class="field">
+            <span>Hora</span>
+            <input type="time" id="inj-time" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Dosis administrada (mg)</span>
+          <input type="number" id="inj-dose" step="0.5" min="0.5" max="15" required />
+        </label>
+
+        <div class="field">
+          <span>Zona de inyección (selecciona una zona)</span>
+          <div class="site-selector-grid" role="group" aria-label="Zonas de inyección">
+            <button type="button" class="site-choice" data-site="Abdomen">
+              <strong>Abdomen</strong>
+              <small id="site-last-Abdomen">Sin uso previo</small>
+            </button>
+            <button type="button" class="site-choice" data-site="Muslo">
+              <strong>Muslo</strong>
+              <small id="site-last-Muslo">Sin uso previo</small>
+            </button>
+            <button type="button" class="site-choice" data-site="Parte superior del brazo">
+              <strong>Parte superior del brazo</strong>
+              <small id="site-last-Parte superior del brazo">Sin uso previo</small>
+            </button>
+          </div>
+          <input type="hidden" id="inj-site" value="Abdomen" required />
+        </div>
+
+        <label class="field">
+          <span>Síntomas posteriores (opcional)</span>
+          <input type="text" id="inj-symptoms" maxlength="200" placeholder="Ej. Ninguno, leve cansancio, saciedad..." />
+        </label>
+        <label class="field">
+          <span>Observaciones</span>
+          <input type="text" id="inj-notes" maxlength="240" placeholder="Notas de la aplicación..." />
+        </label>
+        <div class="modal-footer-actions">
+          <button type="button" id="btn-cancel-injection-modal" class="btn-ghost">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <i data-lucide="check"></i>
+            <span>Guardar inyección</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AÑADIR / EDITAR ALIMENTO ==================== -->
+  <div id="modal-food" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="food-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="food-modal-title" class="card-title">Añadir alimento</h2>
+        <button type="button" id="btn-close-food-modal" class="icon-btn" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="form-food-item" class="modal-body">
+        <input type="hidden" id="food-day-key" />
+        <input type="hidden" id="food-meal-key" />
+        <input type="hidden" id="food-edit-id" />
+        <label class="field">
+          <span>Nombre del alimento o plato</span>
+          <input type="text" id="food-name" maxlength="120" placeholder="Ej. Pechuga de pollo a la plancha" required />
+        </label>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Cantidad (gramos)</span>
+            <input type="number" id="food-grams" min="1" max="5000" step="1" value="150" required />
+          </label>
+          <label class="field">
+            <span>Calorías (kcal)</span>
+            <input type="number" id="food-calories" min="0" max="5000" step="1" value="200" required />
+          </label>
+          <label class="field">
+            <span>Proteínas (g)</span>
+            <input type="number" id="food-protein" min="0" max="300" step="0.5" value="25" required />
+          </label>
+          <label class="field">
+            <span>Carbohidratos (g)</span>
+            <input type="number" id="food-carbs" min="0" max="500" step="0.5" value="10" required />
+          </label>
+          <label class="field">
+            <span>Grasas (g)</span>
+            <input type="number" id="food-fat" min="0" max="300" step="0.5" value="5" required />
+          </label>
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" id="btn-cancel-food-modal" class="btn-ghost">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <i data-lucide="check"></i>
+            <span>Guardar alimento</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ASISTENTE INICIAL DE BIENVENIDA ==================== -->
+  <div id="modal-onboarding" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <div class="modal-sheet modal-sheet-lg">
+      <div class="onboarding-hero">
+        <span class="badge-pill">Bienvenida a Mounjaro Life</span>
+        <h2 id="onb-title">Configura tu perfil en un minuto</h2>
+        <p>Personaliza tu espacio de seguimiento para calcular tu IMC, progreso y pauta base.</p>
+      </div>
+      <form id="form-onboarding" class="modal-body">
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Tu nombre</span>
+            <input type="text" id="onb-name" maxlength="80" placeholder="Ej. María" required />
+          </label>
+          <label class="field">
+            <span>Edad</span>
+            <input type="number" id="onb-age" min="14" max="110" placeholder="Ej. 35" required />
+          </label>
+          <label class="field">
+            <span>Altura (cm)</span>
+            <input type="number" id="onb-height" min="110" max="230" step="0.5" placeholder="Ej. 165" required />
+          </label>
+          <label class="field">
+            <span>Peso inicial (kg)</span>
+            <input type="number" id="onb-start-weight" min="25" max="350" step="0.1" placeholder="Ej. 85.0" required />
+          </label>
+          <label class="field">
+            <span>Peso actual (kg)</span>
+            <input type="number" id="onb-current-weight" min="25" max="350" step="0.1" placeholder="Ej. 85.0" required />
+          </label>
+          <label class="field">
+            <span>Peso objetivo (kg)</span>
+            <input type="number" id="onb-goal-weight" min="25" max="350" step="0.1" placeholder="Ej. 68.0" required />
+          </label>
+          <label class="field">
+            <span>Fecha de inicio</span>
+            <input type="date" id="onb-start-date" required />
+          </label>
+          <label class="field">
+            <span>Medicamento</span>
+            <input type="text" id="onb-med" value="Mounjaro (tirzepatida)" required />
+          </label>
+          <label class="field">
+            <span>Dosis prescrita (mg)</span>
+            <input type="number" id="onb-dose" step="0.5" min="0.5" max="15" value="2.5" required />
+          </label>
+          <label class="field">
+            <span>Día semanal de inyección</span>
+            <select id="onb-weekday">
+              <option value="1">Lunes</option>
+              <option value="2">Martes</option>
+              <option value="3">Miércoles</option>
+              <option value="4">Jueves</option>
+              <option value="5">Viernes</option>
+              <option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="onboarding-summary">
+          <span>IMC inicial estimado:</span>
+          <strong id="onb-bmi-preview">--</strong>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">
+          <i data-lucide="sparkles"></i>
+          <span>Comenzar mi seguimiento</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE CONFIRMACIÓN ==================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <h2 id="confirm-title" class="card-title">Confirmar acción</h2>
+        <button type="button" id="btn-close-confirm" class="icon-btn" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-text">¿Deseas continuar?</p>
+        <div class="modal-footer-actions">
+          <button type="button" id="btn-confirm-cancel" class="btn-ghost">Cancelar</button>
+          <button type="button" id="btn-confirm-accept" class="btn-danger">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones en pantalla -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Contenedor imprimible para Informe Mensual PDF -->
+  <div id="printable-report" class="printable-report" aria-hidden="true"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
